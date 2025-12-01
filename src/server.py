@@ -29,12 +29,15 @@ class RealtimeSession:
         }
         
         try:
+            print(f"Connecting to OpenAI Realtime API...")
+            print(f"API Key present: {bool(OPENAI_API_KEY)}, length: {len(OPENAI_API_KEY) if OPENAI_API_KEY else 0}")
+            
             self.openai_ws = await websockets.connect(
                 OPENAI_REALTIME_URL,
-                extra_headers=headers,
-                subprotocols=["realtime"]
+                additional_headers=headers
             )
             self.is_connected = True
+            print("Successfully connected to OpenAI Realtime API")
             
             session_update = {
                 "type": "session.update",
@@ -56,10 +59,13 @@ class RealtimeSession:
                 }
             }
             await self.openai_ws.send(json.dumps(session_update))
+            print("Session configuration sent")
             
             return True
         except Exception as e:
+            import traceback
             print(f"Failed to connect to OpenAI: {e}")
+            print(f"Full traceback: {traceback.format_exc()}")
             return False
     
     async def disconnect(self):
